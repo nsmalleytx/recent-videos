@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Recent Videos</title>
+
+<style>
+body{
+    font-family: system-ui, sans-serif;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+h2{
+    margin-top:50px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:20px;
+}
+
+.card{
+    text-decoration:none;
+    color:black;
+}
+
+.card img{
+    width:100%;
+    border-radius:8px;
+}
+
+.title{
+    margin-top:8px;
+    font-size:15px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Recent Dharma Talks</h2>
+<div class="grid" id="dharma"></div>
+
+<h2>Recent Inquiries</h2>
+<div class="grid" id="inquiry"></div>
+
+<script>
+
+async function loadPlaylist(playlistId, target){
+
+    const rss =
+      `https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`;
+
+    const url =
+      `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`;
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    const div = document.getElementById(target);
+
+    data.items.slice(0,6).forEach(video => {
+
+        const id = video.guid.split(":").pop();
+
+        div.innerHTML += `
+        <a class="card"
+           href="https://www.youtube.com/watch?v=${id}"
+           target="_blank">
+
+           <img src="https://img.youtube.com/vi/${id}/hqdefault.jpg">
+
+           <div class="title">
+              ${video.title}
+           </div>
+
+        </a>`;
+    });
+
+}
+
+loadPlaylist(
+"PLZCHH_4VqpRh4Cg0yv4lWnZg46Vw2tX2n",
+"dharma"
+);
+
+loadPlaylist(
+"PLZCHH_4VqpRgKj-R0mY9bCgV8x4D9L_7q",
+"inquiry"
+);
+
+</script>
+
+</body>
+</html>
